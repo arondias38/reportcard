@@ -10,20 +10,31 @@
        ============================================================= -->
   <script>
     const CONFIG = {
+      ACADEMY_NAME: "SG청운학원",
+
       // 성적표 백엔드이자 1차 통합 인증 서버 exec 주소 (현재: 테스트용 / 실전 이식 시 실전 주소로 교체)
       BACKEND_URL: "https://script.google.com/macros/s/AKfycbyj4PVKoJp-KAyeaJgFlCS6nPP8r5re4luImoOmupUza1xEh3pTztXiY7iyLia9s-OH4g/exec",
 
       // 세션 저장소 키 (포털/체크리스트와 공통 규격 유지)
       SESSION_TOKEN_KEY: "sg_common_auth_token",
-      LOGO_URL: "https://i.imgur.com/PQRrCSI.png"
+      LOGO_URL: "https://i.imgur.com/PQRrCSI.png",
+      FAVICON_URL: "https://i.imgur.com/tFbBVcO.png",
+      HWP_CONVERTER_URL: "https://drive.google.com/file/d/1_g1GWVlzgPYA8oMHs4XwpSMAgitWZxYy/view?usp=sharing"
     };
   </script>
   
-  <!-- 🟢 탭 아이콘(파비콘) 추가 -->
-  <link rel="icon" href="https://i.imgur.com/tFbBVcO.png">
-  
+  <!-- 🟢 탭 아이콘(파비콘) 및 로고 프리로드 (CONFIG 값 자동 반영) -->
+  <link id="faviconLink" rel="icon" href="">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="preload" as="image" href="https://i.imgur.com/PQRrCSI.png">
+  <link id="logoPreloadLink" rel="preload" as="image" href="">
+  <script>
+    if (CONFIG.FAVICON_URL) {
+      document.getElementById("faviconLink").href = CONFIG.FAVICON_URL;
+    }
+    if (CONFIG.LOGO_URL) {
+      document.getElementById("logoPreloadLink").href = CONFIG.LOGO_URL;
+    }
+  </script>
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
   
   <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.min.js"></script>
@@ -84,7 +95,7 @@
       opacity: 1;
     }
     .auth-input:focus { border-color: #1366ce; box-shadow: 0 0 0 3px rgba(19, 102, 206, 0.18); }
-    .auth-error-msg { min-height: 18px; font-size: 12.5px; color: #dc3545; font-weight: 600; margin-bottom: 14px; word-break: keep-all; }
+    .auth-error-msg { min-height: 18px; font-size: 12.5px; color: #dc3545; font-weight: 600; margin-bottom: 14px; line-height: 1.45; white-space: pre-line; word-break: keep-all; }
     .auth-submit-btn {
       width: 100%; padding: 11px; border: none; border-radius: 50px;
       background-color: #1366ce; color: #ffffff; font-size: 14.5px; font-weight: 800;
@@ -399,17 +410,17 @@
   
   <div id="introSplash" class="intro-splash">
     <div class="intro-text">LT REPORT CARD<br>SYSTEM</div>
-    <img class="intro-logo" src="https://i.imgur.com/PQRrCSI.png" alt="SG청운학원">
+    <img id="introLogoImg" class="intro-logo" src="" alt="로고">
   </div>
 
-  <input type="hidden" id="backendUrl" value="https://script.google.com/macros/s/AKfycbyj4PVKoJp-KAyeaJgFlCS6nPP8r5re4luImoOmupUza1xEh3pTztXiY7iyLia9s-OH4g/exec">
+  <input type="hidden" id="backendUrl" value="">
 
   <div class="spinner-overlay" id="globalSpinner"><div class="spinner"></div><div class="spinner-text" id="spinnerText">처리 중입니다...</div></div>
 
   <!-- 🔐 1차 공통 비밀번호 인증 오버레이 -->
   <div id="commonAuthModal" class="auth-lock-overlay">
     <div class="auth-box">
-      <img id="authLogoImg" class="auth-logo" src="https://i.imgur.com/PQRrCSI.png" alt="로고">
+      <img id="authLogoImg" class="auth-logo" src="" alt="로고">
       <h2 id="commonAuthTitle" class="auth-title">레벨테스트 접속 로그인</h2>
       <p id="commonAuthDesc" class="auth-desc">사용자 암호를 입력해 주세요.</p>
       <input type="password" id="commonAuthInput" class="auth-input" placeholder="사용자 암호 입력" autocomplete="off">
@@ -575,7 +586,7 @@
     
     <div class="top-nav-bar" id="mainHeaderBar">
       <h2 class="main-title" id="mainHeaderTitle">
-        <img src="https://i.imgur.com/PQRrCSI.png" alt="SG청운학원"> 성적표 통합 시스템
+        <img id="headerLogoImg" src="" alt="로고"> 성적표 통합 시스템
       </h2>
       
       <div class="nav-tabs" id="navTabs">
@@ -822,7 +833,7 @@
           
           <!-- 내부 바닥으로 이사 온 변환기 다운로드 버튼 (이벤트 버블링 방지 추가) -->
           <div style="position: absolute; bottom: 15px; left: 15px;">
-            <button class="btn-download-tool" onclick="event.stopPropagation(); window.open('https://drive.google.com/file/d/1_g1GWVlzgPYA8oMHs4XwpSMAgitWZxYy/view?usp=sharing', '_blank')">
+            <button class="btn-download-tool" onclick="event.stopPropagation(); if (CONFIG.HWP_CONVERTER_URL) window.open(CONFIG.HWP_CONVERTER_URL, '_blank');">
               <span class="btn-icon-wrap">
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
               </span>
@@ -931,6 +942,17 @@
       return "";
     }
 
+    function formatAuthErrorMsg(msg) {
+      return String(msg || "").replace(/([가-힣][.?!])[ \t]+(?=[가-힣(\[])/g, "$1\n");
+    }
+
+    function formatModalHtmlMsg(msg) {
+      return String(msg || "").split(/(<[^>]+>)/g).map(part => {
+        if (part.startsWith("<")) return part;
+        return part.replace(/([가-힣][.?!])[ \t]+(?=[가-힣(\[])/g, "$1<br>");
+      }).join("");
+    }
+
     function showCommonAuthModal(errorMsg = "", isReauth = false) {
       const overlay = document.getElementById("commonAuthModal");
       const titleEl = document.getElementById("commonAuthTitle");
@@ -941,14 +963,14 @@
       if (isReauth) {
         overlay.classList.add("reauth-mode");
         titleEl.textContent = "비밀번호 재인증 필요";
-        descEl.innerHTML = "접속 비밀번호가 변경되었거나 세션이 만료되었습니다.<br><b>새 비밀번호를 입력하면 작성 중인 화면을 유지한 채</b> 계속 진행할 수 있습니다.";
+        descEl.innerHTML = "접속 비밀번호가 변경되었거나 세션이 만료되었습니다.<br><b>새 비밀번호를 입력하면 작성 중인 화면을 유지한 채</b><br>계속 진행할 수 있습니다.";
       } else {
         overlay.classList.remove("reauth-mode");
         titleEl.textContent = "레벨테스트 접속 로그인";
         descEl.innerHTML = "사용자 암호를 입력해 주세요.";
       }
 
-      errEl.textContent = errorMsg || "";
+      errEl.textContent = formatAuthErrorMsg(errorMsg);
       inputEl.value = "";
       overlay.style.display = "flex";
       setTimeout(() => inputEl.focus(), 100);
@@ -977,9 +999,9 @@
         const text = await response.text();
         const res = JSON.parse(text);
         if (res && res.success) return { ok: true };
-        return { ok: false, message: (res && res.error) ? res.error : "세션이 만료되었습니다. 다시 로그인해 주세요." };
+        return { ok: false, message: (res && res.error) ? res.error : "세션이 만료되었습니다.\n다시 로그인해 주세요." };
       } catch (e) {
-        return { ok: false, message: "인증 서버 연결에 실패했습니다. 다시 로그인해 주세요." };
+        return { ok: false, message: "인증 서버 연결에 실패했습니다.\n다시 로그인해 주세요." };
       }
     }
 
@@ -1014,13 +1036,13 @@
             bootstrapReportcardApp();
           }
         } else {
-          errEl.textContent = res.error || "접속 암호가 일치하지 않습니다.";
+          errEl.textContent = formatAuthErrorMsg(res.error || "접속 암호가 일치하지 않습니다.");
           inputEl.value = "";
           inputEl.focus();
         }
       } catch (err) {
         showLoading(false);
-        errEl.textContent = "통신 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.";
+        errEl.textContent = formatAuthErrorMsg("통신 오류가 발생했습니다.\n잠시 후 다시 시도해 주세요.");
       }
     }
     // =========================================================================
@@ -1031,7 +1053,7 @@
     async function fetchWithRetry(url, options, retries = 3, delay = 1500) {
       const authToken = getAuthToken();
       if (!authToken) {
-        handleAuthExpired("세션이 만료되었습니다. 다시 로그인해 주세요.");
+        handleAuthExpired("세션이 만료되었습니다.\n다시 로그인해 주세요.");
         const err = new Error("AUTH_EXPIRED_HANDLED");
         err.isAuthExpired = true;
         throw err;
@@ -1181,14 +1203,14 @@
       else if (e.key === 'Enter') { const nextModal = document.getElementById('nextStudentModal'), alertModal = document.getElementById('customAlertModal'), settingsModal = document.getElementById('settingsModal'), confirmModal = document.getElementById('customConfirmModal'), addModal = document.getElementById('addStudentModal'), backupModal = document.getElementById('backupModal'), batchModal = document.getElementById('batchSetupModal'); if ((settingsModal && settingsModal.style.display === 'flex') || (backupModal && backupModal.style.display === 'flex') || (batchModal && batchModal.style.display === 'flex')) return; if (addModal && addModal.style.display === 'flex') { e.preventDefault(); addStudentToUI(); return; } if (nextModal && nextModal.style.display === 'flex') { e.preventDefault(); confirmNextStudent(); } else if (confirmModal && confirmModal.style.display === 'flex') { e.preventDefault(); closeConfirm(true); } else if (alertModal && alertModal.style.display === 'flex') { e.preventDefault(); alertModal.style.display = 'none'; } }
     });
 
-    function showSuccessAlert(msg, detailsHtml = '') { const modalBox = document.querySelector('#customAlertModal .modal-box'); if (modalBox) modalBox.style.width = detailsHtml ? '500px' : '340px'; document.getElementById('modalMessage').innerHTML = `<div style="font-size: 34px; color: #1366ce; margin-top: 4px; margin-bottom: 10px; font-weight: 900; line-height: 1;">✔</div><div style="font-size: 15px; font-weight: bold; color: #333; margin-bottom: ${detailsHtml ? '20px' : '6px'}; word-break: keep-all;">${msg}</div>${detailsHtml}`; document.getElementById('customAlertModal').style.display = 'flex'; }
-    function showAlert(msg) { let cleanMsg = String(msg || "").replace(/^(Error:\s*)+/i, ''); const modalBox = document.querySelector('#customAlertModal .modal-box'); if (modalBox) modalBox.style.width = '340px'; document.getElementById('modalMessage').innerHTML = `<div style="margin: 10px 0 4px 0; font-size: 14px; color: #333; word-break: keep-all;">${cleanMsg}</div>`; document.getElementById('customAlertModal').style.display = 'flex'; }
+    function showSuccessAlert(msg, detailsHtml = '') { const modalBox = document.querySelector('#customAlertModal .modal-box'); if (modalBox) modalBox.style.width = detailsHtml ? '500px' : '340px'; document.getElementById('modalMessage').innerHTML = `<div style="font-size: 34px; color: #1366ce; margin-top: 4px; margin-bottom: 10px; font-weight: 900; line-height: 1;">✔</div><div style="font-size: 15px; font-weight: bold; color: #333; margin-bottom: ${detailsHtml ? '20px' : '6px'}; word-break: keep-all;">${formatModalHtmlMsg(msg)}</div>${detailsHtml}`; document.getElementById('customAlertModal').style.display = 'flex'; }
+    function showAlert(msg) { let cleanMsg = formatModalHtmlMsg(String(msg || "").replace(/^(Error:\s*)+/i, '')); const modalBox = document.querySelector('#customAlertModal .modal-box'); if (modalBox) modalBox.style.width = '340px'; document.getElementById('modalMessage').innerHTML = `<div style="margin: 10px 0 4px 0; font-size: 14px; color: #333; word-break: keep-all;">${cleanMsg}</div>`; document.getElementById('customAlertModal').style.display = 'flex'; }
     function showLoading(status, msg = "처리 중입니다...") { document.getElementById('spinnerText').innerText = msg; document.getElementById('globalSpinner').style.display = status ? 'flex' : 'none'; }
     function handleError(err) { showLoading(false); if (err && err.isAuthExpired) return; let cleanErr = String(err.message || err).replace(/^(Error:\s*)+/i, ''); showAlert("🚫 " + cleanErr); }
     
     // 💡 팝업 버튼의 텍스트와 색상을 동적으로 변경할 수 있도록 업데이트
     function showConfirmModal(msg, onConfirm, onCancel, confirmText = '예', cancelText = '아니오', confirmColor = '#28a745') { 
-      document.getElementById('confirmMessage').innerHTML = msg; 
+      document.getElementById('confirmMessage').innerHTML = formatModalHtmlMsg(msg); 
       const btns = document.getElementById('customConfirmModal').querySelectorAll('.modal-btn');
       if(btns.length >= 2) {
           btns[0].innerText = cancelText;
@@ -1266,7 +1288,35 @@
           return;
       }
 
-      document.querySelectorAll('.page-content').forEach(el => el.classList.remove('active')); document.getElementById(pageId).classList.add('active'); const adminBtn = document.getElementById('headerAdminBtn'), mainBtn = document.getElementById('headerMainBtn'), headerTitle = document.getElementById('mainHeaderTitle'), navTabs = document.getElementById('navTabs'); if (pageId === 'page-main') { adminBtn.style.display = 'flex'; mainBtn.style.display = 'none'; navTabs.style.display = 'flex'; headerTitle.innerHTML = `<img src="https://i.imgur.com/PQRrCSI.png" alt="로고"> 성적표 통합 시스템`; } else { adminBtn.style.display = 'none'; mainBtn.style.display = 'flex'; navTabs.style.display = 'none'; headerTitle.innerHTML = `<img src="https://i.imgur.com/PQRrCSI.png" alt="로고"> 시험 기본 세팅 (관리자)`; renderSetupStatusTable(); } 
+      const logoHtml = getLogoImgHtml_();
+      document.querySelectorAll('.page-content').forEach(el => el.classList.remove('active')); document.getElementById(pageId).classList.add('active'); const adminBtn = document.getElementById('headerAdminBtn'), mainBtn = document.getElementById('headerMainBtn'), headerTitle = document.getElementById('mainHeaderTitle'), navTabs = document.getElementById('navTabs'); if (pageId === 'page-main') { adminBtn.style.display = 'flex'; mainBtn.style.display = 'none'; navTabs.style.display = 'flex'; headerTitle.innerHTML = `${logoHtml} 성적표 통합 시스템`; } else { adminBtn.style.display = 'none'; mainBtn.style.display = 'flex'; navTabs.style.display = 'none'; headerTitle.innerHTML = `${logoHtml} 시험 기본 세팅 (관리자)`; renderSetupStatusTable(); } 
+    }
+
+    function getLogoImgHtml_() {
+      if (!CONFIG.LOGO_URL) return "";
+      const altText = CONFIG.ACADEMY_NAME || "로고";
+      return `<img src="${CONFIG.LOGO_URL}" alt="${altText}">`;
+    }
+
+    function applyReportcardBranding() {
+      const backendEl = document.getElementById('backendUrl');
+      if (backendEl && CONFIG.BACKEND_URL) backendEl.value = CONFIG.BACKEND_URL;
+      if (CONFIG.FAVICON_URL) {
+        const favEl = document.getElementById("faviconLink");
+        if (favEl) favEl.href = CONFIG.FAVICON_URL;
+      }
+      const altText = CONFIG.ACADEMY_NAME || "로고";
+      ["introLogoImg", "authLogoImg", "headerLogoImg"].forEach(id => {
+        const imgEl = document.getElementById(id);
+        if (!imgEl) return;
+        if (CONFIG.LOGO_URL) {
+          imgEl.src = CONFIG.LOGO_URL;
+          imgEl.alt = altText;
+          imgEl.style.display = "";
+        } else {
+          imgEl.style.display = "none";
+        }
+      });
     }
 
     // 💡 초기화 시 Draft 청소 함수 호출
@@ -1281,10 +1331,7 @@
     }
 
     window.onload = async function() {
-      const backendEl = document.getElementById('backendUrl');
-      if (backendEl && CONFIG.BACKEND_URL) backendEl.value = CONFIG.BACKEND_URL;
-      const authLogo = document.getElementById("authLogoImg");
-      if (authLogo && CONFIG.LOGO_URL) authLogo.src = CONFIG.LOGO_URL;
+      applyReportcardBranding();
 
       extractHashAuthToken();
       const existingToken = getAuthToken();
@@ -1345,7 +1392,7 @@
       fetchWithRetry(url, { method: 'POST', body: JSON.stringify({ action: 'getDropdownData' }) }).then(async res => { const text = await res.text(); try { return JSON.parse(text); } catch (e) { throw new Error("구글 계정 권한 오류이거나 URL 연결 실패입니다."); } }).then(res => {
         if(!silent) { if(!isInitialAppLoad) showLoading(false); }
         if(isInitialAppLoad) { setTimeout(() => { const splash = document.getElementById('introSplash'); if (splash) { splash.classList.add('hidden'); setTimeout(() => splash.style.display = 'none', 800); } isInitialAppLoad = false; }, 400); }
-        if(res.success) { globalData = res.data; populateSettingsAndDropdowns(preserveState); renderSetupStatusTable(); } else { showAlert(res.error || "서버 통신 지연입니다. 다시 시도해 주세요."); }
+        if(res.success) { globalData = res.data; populateSettingsAndDropdowns(preserveState); renderSetupStatusTable(); } else { showAlert(res.error || "서버 통신 지연입니다.<br>다시 시도해 주세요."); }
       }).catch(err => {
         if(isInitialAppLoad) { const splash = document.getElementById('introSplash'); if (splash) { splash.classList.add('hidden'); setTimeout(() => splash.style.display = 'none', 800); } isInitialAppLoad = false; } else { showLoading(false); } handleError(err);
       });
@@ -1652,13 +1699,13 @@
       const ext = file.name.split('.').pop().toLowerCase(); showLoading(true, "출제표 파일 분석 중...");
       if (ext === 'txt') { const reader = new FileReader(); reader.onload = function(e) { try { const textData = decodeTextBuffer(e.target.result); parseTxtSetupData(textData); showLoading(false); } catch(err) { showLoading(false); showAlert("🚫 TXT 분석 에러: " + err.message); } }; reader.readAsArrayBuffer(file); } 
       else if (ext === 'xlsx' || ext === 'xls') { const reader = new FileReader(); reader.onload = function(e) { try { parseExcelSetupData(e.target.result); showLoading(false); } catch(err) { showLoading(false); showAlert("🚫 엑셀 분석 에러: " + err.message); } }; reader.readAsArrayBuffer(file); } 
-      else { showLoading(false); showAlert("지원하지 않는 파일 형식입니다. (.txt, .xlsx, .xls 파일만 가능합니다)"); }
+      else { showLoading(false); showAlert("지원하지 않는 파일 형식입니다.<br>(.txt, .xlsx, .xls 파일만 가능합니다)"); }
     }
 
     function parseTxtSetupData(textData) {
       const lines = textData.split(/\r?\n/).map(l => l.trim()).filter(l => l !== ''); const startNum = parseInt(document.getElementById('setupStartNum').value) || 1; const endNum = parseInt(document.getElementById('setupEndNum').value) || 45; let parsedCount = 0; let unitNameMap = {}; let modifiedList = [];
       for (let i = 0; i < lines.length; i++) { const qMatch = lines[i].match(/(?:문제|문항)\s*(\d+)/); if (qMatch) { let qNum = parseQuestionNumber(qMatch[1]); if (qNum >= startNum && qNum <= endNum) { let unitName = lines[i + 1] || ''; let scoreVal = lines[i + 2] || ''; if (!/^[1-5](?:점)?$/.test(scoreVal) && /^[1-5](?:점)?$/.test(lines[i + 3] || '')) { scoreVal = lines[i + 3]; } let scoreDigit = String(scoreVal).replace(/[^1-5]/g, '').slice(0, 1); let spaceless = unitName.replace(/\s+/g, ''); if (spaceless) { if (!unitNameMap[spaceless]) { unitNameMap[spaceless] = unitName; } else if (unitName !== unitNameMap[spaceless]) { modifiedList.push({ qNum: qNum, before: unitName, after: unitNameMap[spaceless] }); unitName = unitNameMap[spaceless]; } else { unitName = unitNameMap[spaceless]; } } const unitInput = document.getElementById(`unit_${qNum}`); const scoreInput = document.getElementById(`score_${qNum}`); if (unitInput && scoreInput && /^[1-5]$/.test(scoreDigit)) { unitInput.value = unitName; scoreInput.value = scoreDigit; updateDiff(qNum); parsedCount++; } } } }
-      if (parsedCount === 0) { throw new Error("설정하신 문항 번호(" + startNum + " ~ " + endNum + "번) 범위에 해당하는 출제표 데이터를 찾지 못했습니다. (파일 내용 또는 번호 범위를 확인해 주세요)"); }
+      if (parsedCount === 0) { throw new Error("설정하신 문항 번호(" + startNum + " ~ " + endNum + "번) 범위에 해당하는 출제표 데이터를 찾지 못했습니다.<br>(파일 내용 또는 번호 범위를 확인해 주세요)"); }
       let detailsHtml = ''; if (modifiedList.length > 0) { detailsHtml = `<div style="margin-top: 14px; text-align: left; font-size: 12px; border: 1px solid #dee2e6; border-radius: 6px; max-height: 140px; overflow-y: auto;"><table style="width: 100%; border-collapse: collapse; text-align: center;"><thead><tr style="background-color: #f8f9fa; border-bottom: 1px solid #dee2e6; color: #333; font-weight: bold;"><th style="padding: 6px 4px;">문항번호</th><th style="padding: 6px 4px;">수정 전</th><th style="padding: 6px 8px;">수정 후</th></tr></thead><tbody>${modifiedList.map(m => `<tr style="border-bottom: 1px solid #eee;"><td style="padding: 6px 4px; font-weight: bold; color: #333;">${m.qNum}</td><td style="padding: 6px 4px; color: #333;">${m.before}</td><td style="padding: 6px 8px; color: #28a745; font-weight: bold;">${m.after}</td></tr>`).join('')}</tbody></table></div>`; }
       showSuccessAlert("출제 단원명과 배점이 입력되었습니다.", detailsHtml);
     }
@@ -1999,7 +2046,7 @@
       }
 
       if (items.length !== totalCount) {
-          return showAlert("일부 문항이 누락되었습니다. 전체 문항을 입력해 주세요.");
+          return showAlert("일부 문항이 누락되었습니다.<br>전체 문항을 입력해 주세요.");
       }
       
       if (isDuplicate) {
@@ -2194,7 +2241,7 @@
     }
 
     function toggleStudentDeleteMode() {
-      if (currentStudentsCount === 0) return showAlert("불러온 명단이 없습니다. 먼저 명단을 불러와 주세요.");
+      if (currentStudentsCount === 0) return showAlert("불러온 명단이 없습니다.<br>먼저 명단을 불러와 주세요.");
       isDeleteMode = !isDeleteMode; const delBtn = document.getElementById('toggleDeleteBtn'); const textWrap = delBtn.querySelector('.btn-text-wrap'); if (isDeleteMode) { delBtn.classList.add('active'); if (textWrap) textWrap.innerText = '삭제/복구종료'; } else { delBtn.classList.remove('active'); if (textWrap) textWrap.innerText = '학생삭제/복구'; }
       const thead = document.getElementById('inputTableHeader'); let htmlTheadFirstRow = `<tr><th colspan="3" class="sticky-col-all sticky-top-1 bg-gray" style="height:28px; padding:0;"><div style="display:flex; align-items:center; width:100%; height:100%;"><span style="flex:1;"></span><span style="width:60px; min-width:60px; max-width:60px; flex-shrink:0; text-align:center; font-weight:bold; letter-spacing:1px; color:#333;">No.</span></div></th>`;
       let activeIdxToggle = 1;
@@ -2234,7 +2281,7 @@
     }
 
     function executeSaveGrades() {
-      if (!loadedExamContext || !loadedExamContext.term) return showAlert("저장할 명단 정보가 없습니다. 명단을 다시 불러와 주세요.");
+      if (!loadedExamContext || !loadedExamContext.term) return showAlert("저장할 명단 정보가 없습니다.<br>명단을 다시 불러와 주세요.");
       const { term, test, campus, course, teacher, className } = loadedExamContext;
       
       let studentsData = []; let rosterUpdates = { added: [], deleted: [], restored: [] };
@@ -2293,7 +2340,7 @@
 
         let studentClassName = st.className || examInfo.className; let studentTeacherName = st.teacher || examInfo.teacher;
 
-        let html = `<div class="report-page"><div class="report-header"><div class="report-logo"><img src="https://i.imgur.com/PQRrCSI.png" alt="SG청운학원"></div><div class="report-info"><div class="info-badge combined-badge"><div style="font-size:13px; color:#0f172a; font-weight:800; line-height: 1.5; white-space: nowrap;"><span style="color:#64748b; font-weight:600; margin-right:4px;">● 테스트 :</span> ${examInfo.term} ${examInfo.test}<br><span style="color:#64748b; font-weight:600; margin-right:4px;">● 과정명 :</span> ${examInfo.course}</div></div><div class="badge-divider"></div><div class="info-badge small-badge"><span>반명</span> <strong>${studentClassName}</strong></div><div class="info-badge small-badge"><span>담임명</span> <strong>${studentTeacherName}</strong></div><div class="info-badge small-badge"><span>학생명</span> <strong style="color:#3b82f6;">${st.name}</strong></div></div></div><div class="report-grid"><div class="summary-col"><div class="kpi-card-white" style="justify-content: space-around; padding: 12px 10px;"><div class="kpi-icon" style="margin-right: 2px;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 9l-5 5-3-3-5 5"/></svg></div><div style="flex: 1; display: flex; align-items: center; justify-content: space-evenly; width: 100%;"><div style="display: flex; flex-direction: column; align-items: center; justify-content: center;"><div class="kpi-label">전체평균</div><div class="kpi-val">${Math.round(examInfo.totalAvg)}</div></div><div style="width: 1.5px; height: 20px; background-color: #cbd5e1; margin: 0 4px;"></div><div style="display: flex; flex-direction: column; align-items: center; justify-content: center;"><div class="kpi-label">기준만점</div><div class="kpi-val">${maxTotalScore}</div></div></div></div><div class="kpi-card-white"><div class="kpi-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div><div class="kpi-info"><div class="kpi-label">나의 점수</div><div class="kpi-val"><span style="color:#3b82f6;">${st.totalScore}</span></div></div></div><div class="kpi-card-white"><div class="kpi-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></div><div class="kpi-info"><div class="kpi-label">나의 석차</div><div class="kpi-val"><span style="color:#3b82f6;">${st.rank}</span> / ${examInfo.totalCount}</div></div></div><div class="doughnut-card"><div class="kpi-label" style="font-size: 13px !important; color: #64748b !important; font-weight: 700 !important; margin-bottom: 8px; text-align: center;">동일과정 상위 %</div><div style="position: relative; width: 140px; height: 140px; margin: 0 auto;"><div style="position: absolute; top: 16px; left: 16px; width: 108px; height: 108px;"><canvas id="chart_doughnut_${idx}"></canvas></div><svg viewBox="0 0 150 150" style="position: absolute; top:0; left:0; width:100%; height:100%; pointer-events:none;"><defs><marker id="arrow_${idx}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#9ca3af" /></marker><path id="innerCurve_${idx}" d="M 21,75 A 54,54 0 0,0 129,75" /></defs><path d="M 72,11 A 64,64 0 1,0 139,72" fill="none" stroke="#9ca3af" stroke-width="2" stroke-dasharray="4,4" marker-end="url(#arrow_${idx})" /><text style="font-size: 11px; fill: #ffffff; font-weight: 800; letter-spacing: 0.5px;" dy="-4"><textPath href="#innerCurve_${idx}" startOffset="50%" text-anchor="middle">lower is better</textPath></text></svg><div class="doughnut-text"><div class="doughnut-val">${calcTopPct}%</div></div></div></div></div><div class="dash-card"><div class="card-title">단원별 분석</div><div class="dash-card-content"><table class="willow-table bg-head-blue"><tr><th>단원</th>${unitCols}</tr><tr class="bg-subhead"><th>기준만점</th>${unitMaxs}</tr><tr><th style="color:#3b82f6; font-weight: 900;">${st.name}</th>${unitScores}</tr><tr><th>전체평균</th>${unitAvgs}</tr><tr><th>정답률</th>${unitPcts}</tr></table></div><div class="chart-container-report dash-card-content"><canvas id="chart_unit_${idx}"></canvas></div></div><div class="dash-card"><div class="card-title card-title-green">난이도별 분석</div><div class="dash-card-content"><table class="willow-table bg-head-green"><tr><th>난이도</th>${diffCols}</tr><tr class="bg-subhead"><th>기준만점</th>${diffMaxs}</tr><tr><th style="color:#3b82f6; font-weight: 900;">${st.name}</th>${diffScores}</tr><tr><th>전체평균</th>${diffAvgs}</tr><tr><th>정답률</th>${diffPcts}</tr></table></div><div class="chart-container-report dash-card-content"><canvas id="chart_diff_${idx}"></canvas></div></div></div><div class="report-footer">- 단원별 분석 : 출제 문항 중 각 단원별 점수를 나타냅니다.<br>- 난이도별 분석 : 출제 문항 중 배점에 따른 난이도별 점수를 나타냅니다.<br>- 본인의 점수가 전체의 평균 점수보다 높을 경우 점수는 파란색(▲)으로, 낮을 경우 빨간색(▼)으로 표시됩니다.<br>- 정답률(%)은 총 응시자들의 정답 비율입니다.<br>- 그래프의 점수 분포는 만점을 100점으로 환산하여 표기되었습니다.</div><button class="btn-card-save-img no-capture" onclick="saveSingleReportImage(this, '${st.name}')"><span class="btn-icon-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span><span class="btn-text-wrap">이미지 저장</span></button></div>`;
+        let html = `<div class="report-page"><div class="report-header"><div class="report-logo">${getLogoImgHtml_()}</div><div class="report-info"><div class="info-badge combined-badge"><div style="font-size:13px; color:#0f172a; font-weight:800; line-height: 1.5; white-space: nowrap;"><span style="color:#64748b; font-weight:600; margin-right:4px;">● 테스트 :</span> ${examInfo.term} ${examInfo.test}<br><span style="color:#64748b; font-weight:600; margin-right:4px;">● 과정명 :</span> ${examInfo.course}</div></div><div class="badge-divider"></div><div class="info-badge small-badge"><span>반명</span> <strong>${studentClassName}</strong></div><div class="info-badge small-badge"><span>담임명</span> <strong>${studentTeacherName}</strong></div><div class="info-badge small-badge"><span>학생명</span> <strong style="color:#3b82f6;">${st.name}</strong></div></div></div><div class="report-grid"><div class="summary-col"><div class="kpi-card-white" style="justify-content: space-around; padding: 12px 10px;"><div class="kpi-icon" style="margin-right: 2px;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 9l-5 5-3-3-5 5"/></svg></div><div style="flex: 1; display: flex; align-items: center; justify-content: space-evenly; width: 100%;"><div style="display: flex; flex-direction: column; align-items: center; justify-content: center;"><div class="kpi-label">전체평균</div><div class="kpi-val">${Math.round(examInfo.totalAvg)}</div></div><div style="width: 1.5px; height: 20px; background-color: #cbd5e1; margin: 0 4px;"></div><div style="display: flex; flex-direction: column; align-items: center; justify-content: center;"><div class="kpi-label">기준만점</div><div class="kpi-val">${maxTotalScore}</div></div></div></div><div class="kpi-card-white"><div class="kpi-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div><div class="kpi-info"><div class="kpi-label">나의 점수</div><div class="kpi-val"><span style="color:#3b82f6;">${st.totalScore}</span></div></div></div><div class="kpi-card-white"><div class="kpi-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></div><div class="kpi-info"><div class="kpi-label">나의 석차</div><div class="kpi-val"><span style="color:#3b82f6;">${st.rank}</span> / ${examInfo.totalCount}</div></div></div><div class="doughnut-card"><div class="kpi-label" style="font-size: 13px !important; color: #64748b !important; font-weight: 700 !important; margin-bottom: 8px; text-align: center;">동일과정 상위 %</div><div style="position: relative; width: 140px; height: 140px; margin: 0 auto;"><div style="position: absolute; top: 16px; left: 16px; width: 108px; height: 108px;"><canvas id="chart_doughnut_${idx}"></canvas></div><svg viewBox="0 0 150 150" style="position: absolute; top:0; left:0; width:100%; height:100%; pointer-events:none;"><defs><marker id="arrow_${idx}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#9ca3af" /></marker><path id="innerCurve_${idx}" d="M 21,75 A 54,54 0 0,0 129,75" /></defs><path d="M 72,11 A 64,64 0 1,0 139,72" fill="none" stroke="#9ca3af" stroke-width="2" stroke-dasharray="4,4" marker-end="url(#arrow_${idx})" /><text style="font-size: 11px; fill: #ffffff; font-weight: 800; letter-spacing: 0.5px;" dy="-4"><textPath href="#innerCurve_${idx}" startOffset="50%" text-anchor="middle">lower is better</textPath></text></svg><div class="doughnut-text"><div class="doughnut-val">${calcTopPct}%</div></div></div></div></div><div class="dash-card"><div class="card-title">단원별 분석</div><div class="dash-card-content"><table class="willow-table bg-head-blue"><tr><th>단원</th>${unitCols}</tr><tr class="bg-subhead"><th>기준만점</th>${unitMaxs}</tr><tr><th style="color:#3b82f6; font-weight: 900;">${st.name}</th>${unitScores}</tr><tr><th>전체평균</th>${unitAvgs}</tr><tr><th>정답률</th>${unitPcts}</tr></table></div><div class="chart-container-report dash-card-content"><canvas id="chart_unit_${idx}"></canvas></div></div><div class="dash-card"><div class="card-title card-title-green">난이도별 분석</div><div class="dash-card-content"><table class="willow-table bg-head-green"><tr><th>난이도</th>${diffCols}</tr><tr class="bg-subhead"><th>기준만점</th>${diffMaxs}</tr><tr><th style="color:#3b82f6; font-weight: 900;">${st.name}</th>${diffScores}</tr><tr><th>전체평균</th>${diffAvgs}</tr><tr><th>정답률</th>${diffPcts}</tr></table></div><div class="chart-container-report dash-card-content"><canvas id="chart_diff_${idx}"></canvas></div></div></div><div class="report-footer">- 단원별 분석 : 출제 문항 중 각 단원별 점수를 나타냅니다.<br>- 난이도별 분석 : 출제 문항 중 배점에 따른 난이도별 점수를 나타냅니다.<br>- 본인의 점수가 전체의 평균 점수보다 높을 경우 점수는 파란색(▲)으로, 낮을 경우 빨간색(▼)으로 표시됩니다.<br>- 정답률(%)은 총 응시자들의 정답 비율입니다.<br>- 그래프의 점수 분포는 만점을 100점으로 환산하여 표기되었습니다.</div><button class="btn-card-save-img no-capture" onclick="saveSingleReportImage(this, '${st.name}')"><span class="btn-icon-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span><span class="btn-text-wrap">이미지 저장</span></button></div>`;
         container.insertAdjacentHTML('beforeend', html);
         
         setTimeout(() => {
