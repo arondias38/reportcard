@@ -12,8 +12,8 @@
     const CONFIG = {
       ACADEMY_NAME: "SG청운학원",
 
-      // 성적표 백엔드이자 1차 통합 인증 서버 exec 주소 (현재: 테스트용 / 실전 이식 시 실전 주소로 교체)
-      BACKEND_URL: "https://script.google.com/macros/s/AKfycbyj4PVKoJp-KAyeaJgFlCS6nPP8r5re4luImoOmupUza1xEh3pTztXiY7iyLia9s-OH4g/exec",
+      // 성적표 백엔드이자 1차 통합 인증 서버 exec 주소 (청운 실사용)
+      BACKEND_URL: "https://script.google.com/macros/s/AKfycby6ahkOpuTudl1IDBNFefdcSy5H_Os3rvDpVsvPoJZfiB9XIx_qtHNlV8V8Vr1NPx4/exec",
 
       // 세션 저장소 키 (포털/체크리스트와 공통 규격 유지)
       SESSION_TOKEN_KEY: "sg_common_auth_token",
@@ -383,7 +383,7 @@
       .page-content, #view_report { display: block !important; overflow: visible !important; }
       #reportContainer, #reportContainer * { visibility: visible; }
       #reportContainer { position: absolute; left: 0; top: 0; width: 100%; margin-bottom: 0 !important; padding-bottom: 0 !important; gap: 0 !important; }
-      .top-nav-bar, .filter-card { display: none !important; }
+      .top-nav-bar, .filter-card, .filter-card-wrap, .bar-scroll-hint { display: none !important; }
       .report-page { border: none; box-shadow: none; padding: 10mm; width: 297mm; height: 210mm; page-break-after: always; border-radius: 0; background: #fff; margin: 0; flex-shrink: 1; }
       .report-page:last-child, .report-page:last-of-type { page-break-after: avoid !important; }
       .report-summary-memo, .no-capture, #reportBatchSaveWrap, #commonAuthModal { display: none !important; }
@@ -403,6 +403,102 @@
       #mainCombinedTest, #mainCourse, #mainCampus, #mainTeacher, #mainClass { width: 140px; }
       #setupUploadZone, #setupStatusContainer { flex: 2.5; min-width: 160px; }
       .table-wrapper { flex: 5; }
+    }
+
+    .filter-card-wrap { position: relative; flex-shrink: 0; margin-bottom: 15px; z-index: 200; }
+    .filter-card-wrap > .filter-card { margin-bottom: 0; }
+    .bar-scroll-hint { display: none; }
+
+    /* 📱 모바일·태블릿 전용 (PC 버전 영향 없음) */
+    @media (hover: none) and (pointer: coarse) {
+      .filter-card-wrap > .filter-card {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .filter-card-wrap > .filter-card::-webkit-scrollbar { display: none; }
+      .filter-card-wrap > .filter-card > * {
+        flex-shrink: 0;
+        white-space: nowrap;
+      }
+      .filter-card-wrap > .filter-card::after {
+        content: "";
+        flex: 0 0 12px;
+        height: 1px;
+      }
+      #actionBtn_input, #actionBtn_report, #actionBtn_data {
+        width: auto !important;
+        flex: 1 0 auto;
+      }
+
+      /* 페이드 영역은 터치를 통과시키고 실제 알약 버튼(.bar-scroll-pill)만 클릭 가능하게 분리 */
+      .bar-scroll-hint {
+        position: absolute;
+        top: 1px; bottom: 1px;
+        z-index: 210;
+        display: flex;
+        align-items: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+      }
+      .bar-scroll-hint-right {
+        right: 0;
+        width: 88px;
+        justify-content: flex-end;
+        padding-right: 10px;
+        border-radius: 0 8px 8px 0;
+        background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.92) 42%, #ffffff 100%);
+      }
+      .bar-scroll-hint-left {
+        left: 6px;
+        width: 50px;
+        justify-content: flex-start;
+        padding-left: 6px;
+        background: linear-gradient(270deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.92) 48%, #ffffff 100%);
+      }
+      .bar-scroll-hint.visible {
+        opacity: 1;
+      }
+      .bar-scroll-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 32px;
+        padding: 0 12px;
+        border: none;
+        border-radius: 50px;
+        background-color: #1366ce;
+        color: #ffffff;
+        font-family: 'Pretendard', sans-serif;
+        font-size: 13px;
+        font-weight: 800;
+        cursor: pointer;
+        pointer-events: none;
+        box-shadow: 0 2px 8px rgba(19, 102, 206, 0.32);
+        white-space: nowrap;
+        animation: scrollHintNudge 1.6s ease-in-out infinite;
+      }
+      .bar-scroll-hint.visible .bar-scroll-pill {
+        pointer-events: auto;
+      }
+      .filter-card-wrap.admin-mode-wrap .bar-scroll-hint-right .bar-scroll-pill {
+        background-color: #495057;
+        box-shadow: 0 2px 8px rgba(73, 80, 87, 0.32);
+      }
+      .bar-scroll-hint-left .bar-scroll-pill {
+        width: 32px;
+        padding: 0;
+        font-size: 16px;
+        background-color: #6c757d;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+        animation: none;
+      }
+      @keyframes scrollHintNudge {
+        0%, 100% { transform: translateX(0); }
+        50% { transform: translateX(3px); }
+      }
     }
   </style>
 </head>
@@ -610,7 +706,8 @@
     <!-- 🟢 메인 화면 -->
     <div id="page-main" class="page-content active">
       
-      <div class="filter-card" id="mainFilterCard">
+      <div class="filter-card-wrap" id="mainFilterCardWrap">
+        <div class="filter-card" id="mainFilterCard">
         <!-- 1. 테스트 선택 -->
         <div class="select-group"><label>테스트</label><select id="mainCombinedTest" required onchange="filterCourses('main', true)"></select></div>
         
@@ -664,6 +761,13 @@
           <button class="icon-btn" style="width: 32px; height: 32px; margin-left: 4px; background-color: #f1f3f5; border-color: #dee2e6;" onclick="resetMainFilters()">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#495057" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
           </button>
+        </div>
+        </div>
+        <div class="bar-scroll-hint bar-scroll-hint-left">
+          <button type="button" class="bar-scroll-pill" aria-label="왼쪽 항목 보기" onclick="scrollFilterCardBy('mainFilterCard', -320)">‹</button>
+        </div>
+        <div class="bar-scroll-hint bar-scroll-hint-right">
+          <button type="button" class="bar-scroll-pill" aria-label="오른쪽 항목 더보기" onclick="scrollFilterCardBy('mainFilterCard', 320)">더보기 ›</button>
         </div>
       </div>
 
@@ -780,7 +884,8 @@
 
     <!-- 🟢 관리자 화면: 시험 기본 세팅 -->
     <div id="page-admin" class="page-content">
-      <div class="filter-card admin-mode">
+      <div class="filter-card-wrap admin-mode-wrap" id="adminFilterCardWrap">
+        <div class="filter-card admin-mode" id="adminFilterCard">
         <div class="select-group"><label>테스트</label><select id="setupCombinedTest" required onchange="onSetupTestChanged()"></select></div>
         <div class="select-group"><label>난이도</label><select id="setupLevel" required onchange="checkExistingSetup()" style="width: 117px;"></select></div>
         <div class="select-group"><label>과정</label><select id="setupCourse" required onchange="checkExistingSetup()" style="width: 117px;"></select></div>
@@ -816,6 +921,13 @@
             </span>
             <span class="btn-text-wrap">데이터 백업</span>
           </button>
+        </div>
+        </div>
+        <div class="bar-scroll-hint bar-scroll-hint-left">
+          <button type="button" class="bar-scroll-pill" aria-label="왼쪽 항목 보기" onclick="scrollFilterCardBy('adminFilterCard', -320)">‹</button>
+        </div>
+        <div class="bar-scroll-hint bar-scroll-hint-right">
+          <button type="button" class="bar-scroll-pill" aria-label="오른쪽 항목 더보기" onclick="scrollFilterCardBy('adminFilterCard', 320)">더보기 ›</button>
         </div>
       </div>
 
@@ -1275,6 +1387,7 @@
       if (navId === 'data') { document.getElementById('mainTeacherGroup').style.display = 'none'; document.getElementById('mainClassGroup').style.display = 'none'; } else { document.getElementById('mainTeacherGroup').style.display = 'flex'; document.getElementById('mainClassGroup').style.display = 'flex'; }
       filterCourses('main');
       syncMainDropdownColors();
+      refreshFilterScrollHints();
     }
 
     function switchPage(pageId) { 
@@ -1289,7 +1402,8 @@
       }
 
       const logoHtml = getLogoImgHtml_();
-      document.querySelectorAll('.page-content').forEach(el => el.classList.remove('active')); document.getElementById(pageId).classList.add('active'); const adminBtn = document.getElementById('headerAdminBtn'), mainBtn = document.getElementById('headerMainBtn'), headerTitle = document.getElementById('mainHeaderTitle'), navTabs = document.getElementById('navTabs'); if (pageId === 'page-main') { adminBtn.style.display = 'flex'; mainBtn.style.display = 'none'; navTabs.style.display = 'flex'; headerTitle.innerHTML = `${logoHtml} 성적표 통합 시스템`; } else { adminBtn.style.display = 'none'; mainBtn.style.display = 'flex'; navTabs.style.display = 'none'; headerTitle.innerHTML = `${logoHtml} 시험 기본 세팅 (관리자)`; renderSetupStatusTable(); } 
+      document.querySelectorAll('.page-content').forEach(el => el.classList.remove('active')); document.getElementById(pageId).classList.add('active'); const adminBtn = document.getElementById('headerAdminBtn'), mainBtn = document.getElementById('headerMainBtn'), headerTitle = document.getElementById('mainHeaderTitle'), navTabs = document.getElementById('navTabs'); if (pageId === 'page-main') { adminBtn.style.display = 'flex'; mainBtn.style.display = 'none'; navTabs.style.display = 'flex'; headerTitle.innerHTML = `${logoHtml} 성적표 통합 시스템`; } else { adminBtn.style.display = 'none'; mainBtn.style.display = 'flex'; navTabs.style.display = 'none'; headerTitle.innerHTML = `${logoHtml} 시험 기본 세팅 (관리자)`; renderSetupStatusTable(); }
+      refreshFilterScrollHints();
     }
 
     function getLogoImgHtml_() {
@@ -1328,10 +1442,60 @@
       fetchMetadata();
       renderSetupTable();
       startFadeMarquee();
+      refreshFilterScrollHints();
+    }
+
+    let filterScrollUpdaters_ = [];
+
+    function initMobileScrollHint(barEl, wrapEl) {
+      if (!barEl || !wrapEl) return;
+      const leftHint = wrapEl.querySelector(".bar-scroll-hint-left");
+      const rightHint = wrapEl.querySelector(".bar-scroll-hint-right");
+      const update = () => {
+        const maxScroll = barEl.scrollWidth - barEl.clientWidth;
+        const canLeft = maxScroll > 4 && barEl.scrollLeft > 4;
+        const canRight = maxScroll > 4 && (barEl.scrollLeft < maxScroll - 4);
+        if (leftHint) leftHint.classList.toggle("visible", canLeft);
+        if (rightHint) rightHint.classList.toggle("visible", canRight);
+      };
+      const scheduleUpdate = () => requestAnimationFrame(update);
+      barEl.addEventListener("scroll", update, { passive: true });
+      window.addEventListener("resize", scheduleUpdate);
+      window.addEventListener("orientationchange", () => setTimeout(scheduleUpdate, 150));
+      if (window.ResizeObserver) {
+        new ResizeObserver(scheduleUpdate).observe(barEl);
+      }
+      if (window.MutationObserver) {
+        new MutationObserver(scheduleUpdate).observe(barEl, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class"] });
+      }
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(scheduleUpdate);
+      }
+      filterScrollUpdaters_.push(scheduleUpdate);
+      setTimeout(scheduleUpdate, 150);
+      scheduleUpdate();
+    }
+
+    function refreshFilterScrollHints() {
+      filterScrollUpdaters_.forEach(fn => {
+        try { fn(); } catch (e) {}
+      });
+      setTimeout(() => {
+        filterScrollUpdaters_.forEach(fn => {
+          try { fn(); } catch (e) {}
+        });
+      }, 120);
+    }
+
+    function scrollFilterCardBy(barId, delta) {
+      const bar = document.getElementById(barId);
+      if (bar) bar.scrollBy({ left: delta, behavior: "smooth" });
     }
 
     window.onload = async function() {
       applyReportcardBranding();
+      initMobileScrollHint(document.getElementById("mainFilterCard"), document.getElementById("mainFilterCardWrap"));
+      initMobileScrollHint(document.getElementById("adminFilterCard"), document.getElementById("adminFilterCardWrap"));
 
       extractHashAuthToken();
       const existingToken = getAuthToken();
