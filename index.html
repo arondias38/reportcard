@@ -276,7 +276,8 @@
     .btn-backup-cloud .btn-text-wrap { display: none; opacity: 0; transition: opacity 0.1s ease-in; font-size: 13px; white-space: nowrap; }
     .btn-backup-cloud:hover .btn-text-wrap { display: inline; opacity: 1; transition-delay: 0.05s; }
 
-    .btn-download-tool { height: 30px; max-width: 30px; border-radius: 15px; padding: 0; overflow: hidden; white-space: nowrap; border: none; color: white; font-weight: bold; font-size: 12px; cursor: pointer; box-shadow: 0 3px 8px rgba(0,0,0,0.18); display: inline-flex; align-items: center; justify-content: center; transition: max-width 0.2s cubic-bezier(0.4, 0, 0.2, 1), padding 0.2s ease, background-color 0.2s; background-color: #1366ce; }
+    .btn-download-tool { height: 30px; max-width: 30px; border-radius: 15px; padding: 0; overflow: hidden; white-space: nowrap; border: none; color: white; text-decoration: none; font-weight: bold; font-size: 12px; cursor: pointer; box-shadow: 0 3px 8px rgba(0,0,0,0.18); display: inline-flex; align-items: center; justify-content: center; transition: max-width 0.2s cubic-bezier(0.4, 0, 0.2, 1), padding 0.2s ease, background-color 0.2s; background-color: #1366ce; }
+    .btn-download-tool:visited, .btn-download-tool:hover { color: white; text-decoration: none; }
     .btn-download-tool:hover { max-width: 180px; padding: 0 14px; background-color: #0f52a8; justify-content: center; }
     .btn-download-tool .btn-icon-wrap { width: 30px; height: 30px; display: inline-flex; justify-content: center; align-items: center; flex-shrink: 0; }
     .btn-download-tool:hover .btn-icon-wrap { display: none; }
@@ -936,14 +937,14 @@
           </p>
           <input type="file" id="setupFileInput" accept=".txt, .xlsx, .xls" style="display: none;" multiple>
           
-          <!-- 내부 바닥으로 이사 온 변환기 다운로드 버튼 (이벤트 버블링 방지 추가) -->
-          <div style="position: absolute; bottom: 15px; left: 15px;">
-            <button class="btn-download-tool" onclick="event.stopPropagation(); if (CONFIG.HWP_CONVERTER_URL) window.open(CONFIG.HWP_CONVERTER_URL, '_blank');">
+          <!-- 내부 바닥으로 이사 온 변환기 다운로드 버튼 (기본 새 탭 링크 + 이벤트 버블링 방지) -->
+          <div id="hwpConverterWrap" style="position: absolute; bottom: 15px; left: 15px;">
+            <a id="hwpConverterLink" class="btn-download-tool" href="#" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation(); if (!CONFIG.HWP_CONVERTER_URL) { event.preventDefault(); }">
               <span class="btn-icon-wrap">
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
               </span>
               <span class="btn-text-wrap">hwp → txt 변환기 다운로드</span>
-            </button>
+            </a>
           </div>
         </div>
 
@@ -1424,6 +1425,17 @@
           imgEl.style.display = "none";
         }
       });
+      const convWrap = document.getElementById("hwpConverterWrap");
+      const convLink = document.getElementById("hwpConverterLink");
+      if (convLink) {
+        if (CONFIG.HWP_CONVERTER_URL) {
+          convLink.href = CONFIG.HWP_CONVERTER_URL;
+          if (convWrap) convWrap.style.display = "";
+        } else {
+          convLink.href = "#";
+          if (convWrap) convWrap.style.display = "none";
+        }
+      }
     }
 
     // 💡 초기화 시 Draft 청소 함수 호출
